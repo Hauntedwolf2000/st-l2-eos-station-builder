@@ -555,7 +555,7 @@ function syncGo() {
   const b = g('bGo'); if (!b) return;
   let ok = true;
   if (!S.review && !S.solved && S.eng) { try { ok = S.eng.check().s !== 'incomplete'; } catch (e) { ok = false; } }
-  if (S.hintVis) ok = false; /* while the hint is open the submit button stays off */
+  if (S.hintVis && !S.review && !S.solved) ok = false; /* while the hint is open the submit button stays off */
   b.disabled = !ok; b.setAttribute('aria-disabled', String(!ok));
 }
 setInterval(() => { if (typeof S !== 'undefined' && S.eng) syncGo(); }, 200);
