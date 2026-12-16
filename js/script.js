@@ -555,11 +555,12 @@ function syncGo() {
   const b = g('bGo'); if (!b) return;
   let ok = true;
   if (!S.review && !S.solved && S.eng) { try { ok = S.eng.check().s !== 'incomplete'; } catch (e) { ok = false; } }
+  if (S.hintVis) ok = false; /* while the hint is open the submit button stays off */
   b.disabled = !ok; b.setAttribute('aria-disabled', String(!ok));
 }
 setInterval(() => { if (typeof S !== 'undefined' && S.eng) syncGo(); }, 200);
 function setGo(label, cls) { const b = g('bGo'); b.querySelector('.lbl').textContent = label; b.className = 'cta ' + (cls || ''); }
-function showHint(v) { S.hintVis = v; g('strip').classList.toggle('off', !v); g('pbar').classList.toggle('hid', v); g('bHint').classList.toggle('on', v); }
+function showHint(v) { S.hintVis = v; g('strip').classList.toggle('off', !v); g('pbar').classList.toggle('hid', v); syncGo(); g('bHint').classList.toggle('on', v); }
 function fade(fn) { const s = g('screen'); s.classList.add('fading'); setTimeout(() => { fn(); s.classList.remove('fading'); }, 260); }
 
 function progress() {
