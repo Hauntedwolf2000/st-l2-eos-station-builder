@@ -1,0 +1,10 @@
+/* shared keyframe animations */
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes scan{from{top:0}to{top:100%}}
+@keyframes flow{to{background-position:20px 0}}
+@keyframes dash{to{stroke-dashoffset:-14}}
+@keyframes float{50%{transform:translateY(-5px)}}
+@keyframes pulse{50%{box-shadow:0 0 34px #34d399cc}}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+@keyframes twinkle{to{opacity:.2}}
+@keyframes glow{to{box-shadow:0 0 44px #fbbf24aa,inset 0 0 40px #fbbf2455}}
