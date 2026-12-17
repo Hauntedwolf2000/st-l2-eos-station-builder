@@ -606,8 +606,7 @@ function onGo() {
   if (ASSESS) {
     const wrong = r.s === 'wrong'; S.solved = true; if (wrong) S.attempts++;
     S.res[S.view] = { pts: wrong ? 0 : 1, attempts: wrong ? 1 : 0, summary: S.eng.summary() };
-    g('app').classList.add('locked'); bump(g('screen'), 'bump'); bump(g('app'), 'quake'); sfx('click');
-    setGo(S.view === TOTAL - 1 ? VER.text.finish : 'Next', 'next'); showHint(false); paint(); return;
+    g('app').classList.add('locked'); bump(g('screen'), 'bump'); bump(g('app'), 'quake'); sfx('click'); /* no Next key: the answer is saved and the game moves straight on */ showHint(false); paint(); S.busy = true; setTimeout(() => { S.busy = false; advance(); }, 550); return;
   }
   if (typeof ASSESS !== 'undefined' && ASSESS) { /* assessment: one answer per question, saved whether right or wrong, then move on; nothing is marked on screen */
     S.solved = true; const bad = r.s === 'wrong';
