@@ -457,12 +457,15 @@ const VER = {
 };
 
 /* the question is asked from the ship console: it is typed on screen and read aloud */
-let typing = null;
+let typing = null, VOA = null;
+const stopVO = () => { if (VOA) { VOA.pause(); VOA = null; } };
+addEventListener('click', () => setTimeout(() => { if (!S.snd) stopVO(); }, 0), true);
 function consoleAsk(text) {
   clearInterval(typing); const q = g('qText'), box = q.closest('.comms'); q.innerHTML = '<span class="ty-on"></span><span class="ty-off"></span>';
   const on = q.firstChild, off = q.lastChild; let i = 0; off.textContent = text; box.classList.add('talking');
   typing = setInterval(() => { i = Math.min(text.length, i + 2); on.textContent = text.slice(0, i); off.textContent = text.slice(i); if (i >= text.length) { clearInterval(typing); box.classList.remove('talking'); } }, 24);
-  try { if ('speechSynthesis' in window) { speechSynthesis.cancel(); if (S.snd && !S.review) { const u = new SpeechSynthesisUtterance(text); u.rate = .98; u.pitch = .85; speechSynthesis.speak(u); } } } catch (e) { }
+  /* voice-over: Assets/vo/q<n>.mp3 ; the sound button silences it too */
+  stopVO(); if (S.snd && !S.review) { VOA = new Audio(`Assets/vo/q${S.view + 1}.mp3`); VOA.play().catch(() => { }); }
 }
 /* little shakes: a bump when you answer or arrive, a small tremor now and then */
 function bump(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 700); }
