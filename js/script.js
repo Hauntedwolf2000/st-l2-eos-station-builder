@@ -112,6 +112,16 @@ function sfx(n) { if (!S.snd || !SND[n]) return; try { const a = SND[n].cloneNod
 const VO = {
   a: null, pend: null,
   play(name) { this.stop(); if (!S.snd) return; const a = new Audio('Assets/vo/' + name + '.mp3'); this.a = a; a.play().catch(() => { if (this.a === a) { this.pend = name; this.a = null; } }); },
+  playWait(name, onDur) {
+    this.stop();
+    return new Promise(res => {
+      let done = false; const fin = () => { if (!done) { done = true; res(); } };
+      if (!S.snd) { onDur && onDur(1.2); setTimeout(fin, 1200); return; }
+      const a = new Audio('Assets/vo/' + name + '.mp3'); this.a = a;
+      a.onloadedmetadata = () => onDur && onDur(a.duration || 3); a.onended = fin; a.onerror = () => { onDur && onDur(1.5); setTimeout(fin, 1500); };
+      a.play().catch(() => { onDur && onDur(2.5); setTimeout(fin, 2500); });
+    });
+  },
   stop() { if (this.a) { try { this.a.pause(); } catch (e) { } this.a = null; } this.pend = null; }
 };
 addEventListener('pointerdown', e => { if (VO.pend && !e.target.closest('[data-go]')) { const n = VO.pend; VO.pend = null; VO.play(n); } }, true);
@@ -357,23 +367,33 @@ function render(i) {
   g('qText').textContent = a.q; g('task').textContent = a.task; g('bubbleTxt').textContent = a.hint;
 }
 function load(i) {
-  S.view = i; S.review = false; S.solved = false; toggleHint(false);
+  S.view = i; S.review = false; S.solved = false; toggleHint(false); revealTok++; g('order').classList.add('wait');
   const a = ACTS[i]; render(i);
   const m = g('act'); m.innerHTML = ''; S.eng = ANS[a.mode](a, m, api);
   g('bGo').querySelector('.lbl').textContent = i === TOTAL - 1 ? 'Build & launch' : 'Build part';
   setCap('Next part: ' + PARTS[i].n, 'next'); paint(); syncGo(); refit();
 }
 function showReview(j) {
-  S.view = j; S.review = true; S.solved = true; toggleHint(false); render(j);
+  S.view = j; S.review = true; S.solved = true; toggleHint(false); revealTok++; g('order').classList.remove('wait'); render(j);
   g('act').innerHTML = `<div class="review"><p>Part built. Your answer:</p><div class="rv">${esc(S.res[j].summary || '')}</div></div>`;
   g('bGo').querySelector('.lbl').textContent = 'Next'; S.eng = null; setCap(PARTS[j].n + ' · built', 'ok'); paint(); syncGo(); refit();
 }
 
+/* a loading bar runs for as long as the question is read aloud, then the options appear */
+let revealTok = 0;
+async function reveal() {
+  const o = g('order'), tok = ++revealTok;
+  if (S.review) { o.classList.remove('wait'); return; }
+  o.classList.add('wait'); const u = $('u', g('voBar')); u.style.transition = 'none'; u.style.width = '0%'; void u.offsetWidth;
+  await VO.playWait('q' + (S.view + 1), d => { u.style.transition = `width ${d}s linear`; u.style.width = '100%'; });
+  if (tok !== revealTok) return;
+  o.classList.remove('wait'); refit(); syncGo();
+}
 /* the work order slides away to the left and comes back from the right */
 async function enter() {
   const st = g('stage'), o = g('order');
   st.classList.remove('building'); o.classList.add('pre'); st.classList.remove('out'); void o.offsetWidth; o.classList.remove('pre');
-  await wait(560); VO.play('q' + (S.view + 1));
+  await wait(560); reveal();
 }
 async function swap(fn) {
   S.busy = true; syncGo(); paint(); VO.stop();
@@ -425,7 +445,7 @@ async function onGo() {
   S.skip = null; g('bGo').disabled = true;
   if (secOf(i + 1) !== secOf(i)) { sfx('done'); await new Promise(r => UI.brief(secOf(i + 1), r)); }
   load(i + 1); st.classList.remove('building'); await wait(700);   /* build panel slides up, question grows back */
-  VO.play('q' + (S.view + 1)); S.busy = false; syncGo(); paint();
+  reveal(); S.busy = false; syncGo(); paint();
 }
 function back() { if (S.busy || S.view <= 0) return; sfx('click'); swap(() => showReview(S.view - 1)); }
 
@@ -467,7 +487,7 @@ g('stWrap').innerHTML = shipSVG();
 g('chips').innerHTML = SECS.map(s => `<span class="chip"><img src="${s.img}" alt="">${s.short}</span>`).join('');
 g('bGo').onclick = onGo; g('bBack').onclick = back;
 g('bHint').onclick = () => { if (S.busy) return; sfx('click'); toggleHint(!S.hint); };
-g('bListen').onclick = () => { if (S.busy) return; VO.play('q' + (S.view + 1)); };
+g('bListen').onclick = () => { if (S.busy || g('order').classList.contains('wait')) return; VO.play('q' + (S.view + 1)); };
 g('bSnd').onclick = () => { S.snd = !S.snd; if (!S.snd) VO.stop(); g('sndIc').src = 'Assets/icons/' + (S.snd ? 'sound' : 'mute') + '.svg'; g('bSnd').classList.toggle('on', !S.snd); if (S.snd) sfx('click'); };
 g('bRst').onclick = () => { if (S.busy) return; sfx('click'); UI.confirm('Every answer and built part will be cleared and you go back to the blueprint.', reset); };
 new ResizeObserver(() => { refit(); fitOv(); }).observe(g('fitBox'));
