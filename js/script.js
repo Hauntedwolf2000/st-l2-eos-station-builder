@@ -427,7 +427,9 @@ async function onGo() {
   g('bayS').textContent = `Part ${i + 1} of ${TOTAL}`; g('bayT').textContent = PARTS[i].n;
   g('stage').classList.add('building', 'out'); await wait(430);
   await build(i); S.cur = i + 1;
-  if (i + 1 >= TOTAL) { await launch(); S.busy = false; UI.report(); return; }
+  if (i + 1 >= TOTAL) { await wait(1200); await launch(); S.busy = false; UI.report(); return; }
+  await wait(5000);
+  const st = g('stage'); st.classList.add('exit'); st.classList.remove('building'); await wait(650); const sn = $('.station'); sn.style.transition = 'none'; st.classList.remove('exit'); void sn.offsetWidth; sn.style.transition = '';
   if (secOf(i + 1) !== secOf(i)) { sfx('done'); await new Promise(r => UI.brief(secOf(i + 1), r)); }
   load(i + 1); await enter(); S.busy = false; syncGo(); paint();
 }
