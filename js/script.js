@@ -119,82 +119,66 @@ addEventListener('pointerdown', e => { if (VO.pend && !e.target.closest('[data-g
 /* ---------------- the starship ---------------- */
 /* d = where the part comes from (px away from its final spot) · c = where the welding sparks fly · stag = build children one by one */
 const PARTS = [
-  { n: 'Fuselage', d: [0, -130], c: [390, 170], svg:
-    `<rect x="232" y="122" width="318" height="96" rx="22" fill="url(#gHull)" stroke="#1d2340" stroke-width="3"/>
-     <path d="M300 125v90M382 125v90M464 125v90" stroke="#7e8bab" stroke-width="1.4" opacity=".7"/>
-     <path d="M248 133H534" stroke="#6b7794" stroke-width="3" stroke-dasharray="1 13" stroke-linecap="round"/>
-     <rect x="233" y="198" width="316" height="10" fill="#ff5d73"/><rect x="233" y="208" width="316" height="3" fill="#ffd23f"/>` },
-  { n: 'Nose cone', d: [150, 0], c: [640, 170], svg:
-    `<path d="M546 122C612 122 682 148 724 170C682 192 612 218 546 218Z" fill="url(#gNose)" stroke="#1d2340" stroke-width="3" stroke-linejoin="round"/>
-     <path d="M688 156C704 162 716 167 724 170C716 173 704 178 688 184Z" fill="url(#gRed)" stroke="#1d2340" stroke-width="2.5" stroke-linejoin="round"/>
-     <path d="M600 127Q614 170 600 213M644 139Q650 170 644 201" fill="none" stroke="#7e8bab" stroke-width="1.4" opacity=".7"/>` },
-  { n: 'Cockpit canopy', d: [0, -90], c: [612, 152], svg:
-    `<path d="M568 140C600 130 640 146 656 168L568 170Z" fill="url(#gGlass)" stroke="#1d2340" stroke-width="3" stroke-linejoin="round"/>
-     <path d="M580 146C604 140 624 148 638 160L586 162Z" fill="#fff" opacity=".32"/><path d="M610 135L612 169" stroke="#1d2340" stroke-width="2.5"/>` },
-  { n: 'Tail section', d: [-150, 0], c: [225, 170], svg:
-    `<path d="M252 124L204 138Q190 170 204 202L252 216Z" fill="url(#gHullD)" stroke="#1d2340" stroke-width="3" stroke-linejoin="round"/>
-     <path d="M214 152H246M212 170H248M214 188H246" stroke="#5d6a8a" stroke-width="2.2" stroke-linecap="round"/>
-     <rect x="188" y="148" width="16" height="44" rx="5" fill="url(#gMetal)" stroke="#1d2340" stroke-width="2.5"/>` },
-  { n: 'Main wing', d: [0, 130], c: [405, 255], svg:
-    `<path d="M500 214L360 214L324 290L404 290Z" fill="url(#gWing)" stroke="#1d2340" stroke-width="3" stroke-linejoin="round"/>
-     <path d="M368 232L452 232M352 258L430 258" stroke="#7e8bab" stroke-width="1.6" opacity=".8"/>
-     <path d="M329 280H401L404 290H324Z" fill="#ff8a3d" stroke="#1d2340" stroke-width="2" stroke-linejoin="round"/>
-     <circle cx="425" cy="244" r="7" fill="#ff5d73" stroke="#fff" stroke-width="2"/>` },
-  { n: 'Tail fin', d: [0, -120], c: [232, 90], svg:
-    `<path d="M262 124L204 130L214 50L248 50Z" fill="url(#gFin)" stroke="#1d2340" stroke-width="3" stroke-linejoin="round"/>
-     <path d="M217 60H246M214 80H251" stroke="#ff5d73" stroke-width="7"/><path d="M227 52L212 127" stroke="#7e8bab" stroke-width="1.5"/>` },
-  { n: 'Stabiliser fins', d: [70, -70], c: [538, 108], svg:
-    `<path d="M556 122L520 122L534 96L548 96Z" fill="url(#gWing)" stroke="#1d2340" stroke-width="3" stroke-linejoin="round"/>
-     <path d="M240 218L206 218L192 240L226 240Z" fill="url(#gWing)" stroke="#1d2340" stroke-width="3" stroke-linejoin="round"/>` },
-  { n: 'Solar arrays', d: [0, -130], c: [398, 62], svg:
-    `<rect x="392" y="90" width="12" height="36" fill="url(#gMetal)" stroke="#1d2340" stroke-width="2.5"/>
-     <rect x="384" y="56" width="28" height="9" fill="url(#gMetal)" stroke="#1d2340" stroke-width="2"/>
-     <g id="sa"><rect x="290" y="32" width="94" height="58" rx="4" fill="url(#gSolar)" stroke="#1d2340" stroke-width="3"/>
-       <path d="M321.3 33V89M352.6 33V89M291 51.3H383M291 70.7H383" stroke="#9ec0ff" stroke-width="1.3" opacity=".8"/><path d="M296 36L330 36L302 86L296 86Z" fill="#fff" opacity=".18"/></g>
-     <g><rect x="412" y="32" width="94" height="58" rx="4" fill="url(#gSolar)" stroke="#1d2340" stroke-width="3"/>
-       <path d="M443.3 33V89M474.6 33V89M413 51.3H505M413 70.7H505" stroke="#9ec0ff" stroke-width="1.3" opacity=".8"/><path d="M418 36L452 36L424 86L418 86Z" fill="#fff" opacity=".18"/></g>` },
-  { n: 'Battery core', d: [0, -70], c: [302, 168], svg:
-    `<rect x="262" y="144" width="80" height="48" rx="9" fill="#1f2a4d" stroke="#0f1530" stroke-width="3"/>
-     <g class="glow" fill="#3ef0a0"><rect x="272" y="170" width="10" height="14" rx="2"/><rect x="288" y="162" width="10" height="22" rx="2"/><rect x="304" y="154" width="10" height="30" rx="2"/><rect x="320" y="150" width="10" height="34" rx="2"/></g>
-     <circle cx="333" cy="151" r="3" fill="#ffd23f"/>` },
-  { n: 'Antenna dish', d: [0, -110], c: [590, 92], svg:
-    `<path d="M590 128V98" stroke="#1d2340" stroke-width="9" stroke-linecap="round"/><path d="M590 128V98" stroke="#aab6d0" stroke-width="5" stroke-linecap="round"/>
-     <g transform="rotate(-24 590 90)"><ellipse cx="590" cy="90" rx="34" ry="13" fill="url(#gHull)" stroke="#1d2340" stroke-width="3"/><ellipse cx="590" cy="90" rx="22" ry="7" fill="#aab6d0" opacity=".7"/></g>
-     <path d="M590 90L606 66" stroke="#1d2340" stroke-width="3"/><circle cx="607" cy="64" r="5" fill="#ff5d73" stroke="#1d2340" stroke-width="2.5"/>` },
-  { n: 'Navigation sensor', d: [0, 110], c: [590, 226], svg:
-    `<rect x="556" y="212" width="66" height="26" rx="9" fill="url(#gHullD)" stroke="#1d2340" stroke-width="3"/>
-     <circle cx="606" cy="225" r="8" fill="#0c2a63" stroke="#1d2340" stroke-width="2.5"/><g class="glow"><circle cx="606" cy="225" r="4" fill="#4de0ff"/></g>
-     <circle cx="578" cy="225" r="3.5" fill="#ffd23f"/><circle cx="590" cy="225" r="3.5" fill="#3ef0a0"/>` },
-  { n: 'Main engine', d: [-170, 0], c: [165, 170], svg:
-    `<path d="M192 146L152 122Q144 170 152 218L192 194Z" fill="url(#gEng)" stroke="#1d2340" stroke-width="3" stroke-linejoin="round"/>
-     <path d="M172 134Q166 170 172 206M161 128Q155 170 161 212" fill="none" stroke="#2a1d14" stroke-width="2" opacity=".6"/>
-     <ellipse cx="149" cy="170" rx="9" ry="45" fill="#1b1220" stroke="#1d2340" stroke-width="3"/><ellipse cx="149" cy="170" rx="5" ry="30" fill="#ff8a3d" opacity=".9"/>` },
-  { n: 'Heat shield tiles', d: [0, 46], c: [390, 220], stag: 55, svg:
-    Array.from({ length: 16 }, (_, k) => `<rect x="${254 + k * 17}" y="213" width="15.2" height="10" rx="2" fill="url(#gTile)" stroke="#0f1326" stroke-width="1.4"/>`).join('') },
-  { n: 'Booster rockets', d: [-140, 70], c: [296, 240], svg:
-    `<rect x="258" y="244" width="66" height="20" rx="10" fill="#9aa6c2" stroke="#1d2340" stroke-width="2.5"/><path d="M324 244Q340 254 324 264Z" fill="#c9506a" stroke="#1d2340" stroke-width="2.5" stroke-linejoin="round"/>
-     <rect x="286" y="223" width="8" height="6" fill="url(#gMetal)"/><rect x="312" y="223" width="8" height="6" fill="url(#gMetal)"/>
-     <rect x="250" y="228" width="76" height="24" rx="12" fill="url(#gHull)" stroke="#1d2340" stroke-width="3"/>
-     <path d="M326 228Q348 240 326 252Z" fill="url(#gRed)" stroke="#1d2340" stroke-width="2.5" stroke-linejoin="round"/>
-     <path d="M250 233L238 229V251L250 247Z" fill="url(#gEng)" stroke="#1d2340" stroke-width="2.5" stroke-linejoin="round"/>
-     <path d="M280 229v22M306 229v22" stroke="#7e8bab" stroke-width="1.4"/>` },
-  { n: 'Landing gear', d: [0, -90], c: [530, 270], svg:
-    `<rect x="637" y="200" width="7" height="76" rx="2" fill="url(#gMetal)" stroke="#1d2340" stroke-width="2"/><circle cx="640.5" cy="286" r="10" fill="#1b1d2b" stroke="#0a0c16" stroke-width="2"/><circle cx="640.5" cy="286" r="4.5" fill="#c9d2e6"/>
-     <rect x="524" y="216" width="8" height="62" rx="2" fill="url(#gMetal)" stroke="#1d2340" stroke-width="2"/><rect x="512" y="280" width="36" height="7" rx="2" fill="url(#gMetal)" stroke="#1d2340" stroke-width="2"/>
-     <circle cx="520" cy="284" r="12" fill="#1b1d2b" stroke="#0a0c16" stroke-width="2"/><circle cx="520" cy="284" r="5" fill="#c9d2e6"/>
-     <circle cx="540" cy="284" r="12" fill="#1b1d2b" stroke="#0a0c16" stroke-width="2"/><circle cx="540" cy="284" r="5" fill="#c9d2e6"/>` },
-  { n: 'Payload bay', d: [0, -110], c: [318, 112], svg:
-    `<rect x="270" y="98" width="96" height="28" rx="14" fill="url(#gHull)" stroke="#1d2340" stroke-width="3"/>
-     <path d="M298 100v24M338 100v24" stroke="#7e8bab" stroke-width="1.4"/>
-     <circle cx="284" cy="112" r="5" fill="url(#gGlass)" stroke="#1d2340" stroke-width="2"/><circle cx="352" cy="112" r="5" fill="url(#gGlass)" stroke="#1d2340" stroke-width="2"/>
-     <rect x="304" y="103" width="28" height="18" rx="3" fill="#ffd23f" stroke="#1d2340" stroke-width="2"/><path d="M312 121L320 103M322 121L330 103" stroke="#1d2340" stroke-width="3"/>` },
-  { n: 'Docking port', d: [150, 0], c: [748, 170], svg:
-    `<rect x="718" y="160" width="26" height="20" rx="3" fill="url(#gMetal)" stroke="#1d2340" stroke-width="3"/>
-     <rect x="740" y="152" width="12" height="36" rx="4" fill="url(#gHull)" stroke="#1d2340" stroke-width="3"/>
-     <path d="M752 158L768 150V190L752 182Z" fill="url(#gMetal)" stroke="#1d2340" stroke-width="3" stroke-linejoin="round"/>
-     <circle cx="746" cy="158" r="2.6" fill="#3ef0a0"/><circle cx="746" cy="182" r="2.6" fill="#ff5d73"/>` },
-  { n: 'Thruster pods', d: [0, -50], c: [560, 150], stag: 140, svg:
-    [[655, 142, 0], [676, 192, 180], [470, 122, 0], [546, 220, 180]].map(([x, y, r]) =>
+  { n: 'Fuselage', d: [0, -190], c: [180, 290], svg:
+    `<rect x="140" y="180" width="80" height="212" fill="url(#gBodyH)" stroke="#1d2340" stroke-width="3"/>
+     <path d="M141 240H219M141 300H219" stroke="#7e8bab" stroke-width="1.3" opacity=".7"/>
+     <path d="M147 190V384M213 190V384" stroke="#6b7794" stroke-width="3" stroke-dasharray="1 12" stroke-linecap="round"/>
+     <rect x="141" y="316" width="78" height="8" fill="#ff5d73"/><rect x="141" y="324" width="78" height="3" fill="#ffd23f"/>` },
+  { n: 'Nose cone', d: [0, -210], c: [180, 130], svg:
+    `<path d="M140 180C140 138 160 100 180 66C200 100 220 138 220 180Z" fill="url(#gNoseH)" stroke="#1d2340" stroke-width="3" stroke-linejoin="round"/>
+     <path d="M164 108C170 92 175 80 180 66C185 80 190 92 196 108Q180 100 164 108Z" fill="url(#gRedH)" stroke="#1d2340" stroke-width="2.5" stroke-linejoin="round"/>
+     <path d="M146 160Q180 150 214 160" fill="none" stroke="#7e8bab" stroke-width="1.4" opacity=".7"/>` },
+  { n: 'Cockpit window', d: [150, 0], c: [180, 215], svg:
+    `<circle cx="180" cy="215" r="19" fill="url(#gMetal)" stroke="#1d2340" stroke-width="3"/><circle cx="180" cy="215" r="13" fill="url(#gGlass)" stroke="#1d2340" stroke-width="2.5"/>
+     <path d="M171 211A10 10 0 0 1 182 204L174 217Z" fill="#fff" opacity=".55"/>
+     <circle cx="180" cy="256" r="9" fill="url(#gMetal)" stroke="#1d2340" stroke-width="2.5"/><circle cx="180" cy="256" r="5.5" fill="url(#gGlass)" stroke="#1d2340" stroke-width="2"/>` },
+  { n: 'Tail section', d: [0, 150], c: [180, 412], svg:
+    `<path d="M140 392L128 436H232L220 392Z" fill="url(#gSkirtH)" stroke="#1d2340" stroke-width="3" stroke-linejoin="round"/>
+     <path d="M134 412H226M131 424H229" stroke="#4d5a7a" stroke-width="2"/>` },
+  { n: 'Left fin', d: [-150, 40], c: [116, 420], svg:
+    `<path d="M140 352L90 446V474L140 434Z" fill="url(#gRedV)" stroke="#1d2340" stroke-width="3" stroke-linejoin="round"/><path d="M132 380L102 442" stroke="#fff" stroke-width="2" opacity=".5"/>` },
+  { n: 'Right fin', d: [150, 40], c: [244, 420], svg:
+    `<path d="M220 352L270 446V474L220 434Z" fill="url(#gRedV)" stroke="#1d2340" stroke-width="3" stroke-linejoin="round"/><path d="M228 380L258 442" stroke="#fff" stroke-width="2" opacity=".5"/>` },
+  { n: 'Stabiliser fins', d: [0, -110], c: [180, 240], svg:
+    `<path d="M140 226L112 252L140 256Z" fill="url(#gWing)" stroke="#1d2340" stroke-width="3" stroke-linejoin="round"/><path d="M220 226L248 252L220 256Z" fill="url(#gWing)" stroke="#1d2340" stroke-width="3" stroke-linejoin="round"/>` },
+  { n: 'Solar arrays', d: [0, -160], c: [180, 168], svg:
+    `<path d="M140 168H112M220 168H248" stroke="#1d2340" stroke-width="9"/><path d="M140 168H112M220 168H248" stroke="#aab6d0" stroke-width="4"/>
+     <rect x="40" y="140" width="72" height="56" rx="4" fill="url(#gSolar)" stroke="#1d2340" stroke-width="3"/><path d="M64 141V195M88 141V195M41 158.7H111M41 177.3H111" stroke="#9ec0ff" stroke-width="1.3" opacity=".8"/><path d="M46 144L72 144L50 192L46 192Z" fill="#fff" opacity=".18"/>
+     <rect x="248" y="140" width="72" height="56" rx="4" fill="url(#gSolar)" stroke="#1d2340" stroke-width="3"/><path d="M272 141V195M296 141V195M249 158.7H319M249 177.3H319" stroke="#9ec0ff" stroke-width="1.3" opacity=".8"/><path d="M254 144L280 144L258 192L254 192Z" fill="#fff" opacity=".18"/>` },
+  { n: 'Battery core', d: [-120, 0], c: [180, 293], svg:
+    `<rect x="152" y="276" width="56" height="34" rx="6" fill="#1f2a4d" stroke="#0f1530" stroke-width="3"/>
+     <g class="glow" fill="#3ef0a0"><rect x="160" y="294" width="8" height="10" rx="1.5"/><rect x="172" y="288" width="8" height="16" rx="1.5"/><rect x="184" y="283" width="8" height="21" rx="1.5"/><rect x="196" y="280" width="8" height="24" rx="1.5"/></g>
+     <circle cx="202" cy="282" r="0" fill="#ffd23f"/>` },
+  { n: 'Antenna dish', d: [120, -90], c: [238, 116], svg:
+    `<path d="M206 166L232 128" stroke="#1d2340" stroke-width="9" stroke-linecap="round"/><path d="M206 166L232 128" stroke="#aab6d0" stroke-width="4" stroke-linecap="round"/>
+     <g transform="rotate(-35 244 114)"><ellipse cx="244" cy="114" rx="24" ry="9" fill="url(#gHull)" stroke="#1d2340" stroke-width="3"/><ellipse cx="244" cy="114" rx="15" ry="5" fill="#aab6d0" opacity=".7"/></g>
+     <path d="M244 114L256 92" stroke="#1d2340" stroke-width="3"/><circle cx="257" cy="90" r="4.5" fill="#ff5d73" stroke="#1d2340" stroke-width="2.5"/>` },
+  { n: 'Navigation sensor', d: [-130, 0], c: [128, 197], svg:
+    `<rect x="112" y="184" width="32" height="26" rx="7" fill="url(#gHullD)" stroke="#1d2340" stroke-width="3"/>
+     <circle cx="128" cy="197" r="7" fill="#0c2a63" stroke="#1d2340" stroke-width="2.5"/><g class="glow"><circle cx="128" cy="197" r="3.5" fill="#4de0ff"/></g><circle cx="120" cy="190" r="2" fill="#ffd23f"/><circle cx="136" cy="190" r="2" fill="#3ef0a0"/>` },
+  { n: 'Main engine', d: [0, 130], c: [180, 484], svg:
+    `<path d="M156 434L148 482Q180 496 212 482L204 434Z" fill="url(#gEng)" stroke="#1d2340" stroke-width="3" stroke-linejoin="round"/>
+     <path d="M154 452Q180 458 206 452M151 468Q180 474 209 468" fill="none" stroke="#2a1d14" stroke-width="2" opacity=".6"/>
+     <ellipse cx="180" cy="483" rx="30" ry="8" fill="#1b1220" stroke="#1d2340" stroke-width="3"/><ellipse cx="180" cy="483" rx="20" ry="4.5" fill="#ff8a3d" opacity=".9"/>` },
+  { n: 'Heat shield tiles', d: [0, 40], c: [180, 376], stag: 55, svg:
+    [0, 1].map(r => Array.from({ length: 6 }, (_, k) => `<rect x="${142 + k * 13}" y="${364 + r * 12}" width="11.6" height="10" rx="2" fill="url(#gTile)" stroke="#0f1326" stroke-width="1.3"/>`).join('')).join('') },
+  { n: 'Booster rockets', d: [0, 160], c: [180, 360], stag: 0, svg:
+    `<rect x="98" y="288" width="38" height="140" rx="19" fill="url(#gBodyH)" stroke="#1d2340" stroke-width="3"/><path d="M98 304Q117 250 136 304Z" fill="url(#gRedH)" stroke="#1d2340" stroke-width="2.5" stroke-linejoin="round"/>
+     <path d="M106 428L110 446H124L128 428Z" fill="url(#gEng)" stroke="#1d2340" stroke-width="2.5" stroke-linejoin="round"/><rect x="134" y="304" width="8" height="8" fill="url(#gMetal)"/><rect x="134" y="396" width="8" height="8" fill="url(#gMetal)"/><path d="M98 346H136" stroke="#7e8bab" stroke-width="1.4"/>
+     <rect x="224" y="288" width="38" height="140" rx="19" fill="url(#gBodyH)" stroke="#1d2340" stroke-width="3"/><path d="M224 304Q243 250 262 304Z" fill="url(#gRedH)" stroke="#1d2340" stroke-width="2.5" stroke-linejoin="round"/>
+     <path d="M232 428L236 446H250L254 428Z" fill="url(#gEng)" stroke="#1d2340" stroke-width="2.5" stroke-linejoin="round"/><rect x="218" y="304" width="8" height="8" fill="url(#gMetal)"/><rect x="218" y="396" width="8" height="8" fill="url(#gMetal)"/><path d="M224 346H262" stroke="#7e8bab" stroke-width="1.4"/>` },
+  { n: 'Landing legs', d: [0, -150], c: [180, 470], svg:
+    `<path d="M150 436L98 498M210 436L262 498" stroke="#1d2340" stroke-width="10" stroke-linecap="round"/><path d="M150 436L98 498M210 436L262 498" stroke="#aab6d0" stroke-width="5" stroke-linecap="round"/>
+     <rect x="80" y="494" width="32" height="7" rx="3" fill="url(#gMetal)" stroke="#1d2340" stroke-width="2.5"/><rect x="248" y="494" width="32" height="7" rx="3" fill="url(#gMetal)" stroke="#1d2340" stroke-width="2.5"/>` },
+  { n: 'Payload bay', d: [130, 0], c: [180, 344], svg:
+    `<rect x="150" y="330" width="60" height="28" rx="4" fill="url(#gBodyH)" stroke="#1d2340" stroke-width="3"/>
+     <rect x="158" y="335" width="44" height="18" rx="3" fill="#ffd23f" stroke="#1d2340" stroke-width="2"/><path d="M166 353L172 335M178 353L184 335M190 353L196 335" stroke="#1d2340" stroke-width="3"/>` },
+  { n: 'Docking port', d: [0, -150], c: [180, 44], svg:
+    `<rect x="171" y="42" width="18" height="28" rx="3" fill="url(#gMetal)" stroke="#1d2340" stroke-width="3"/>
+     <path d="M166 42L171 22H189L194 42Z" fill="url(#gMetal)" stroke="#1d2340" stroke-width="3" stroke-linejoin="round"/><ellipse cx="180" cy="22" rx="9" ry="3.5" fill="#1b1d2b" stroke="#1d2340" stroke-width="2"/>
+     <circle cx="174" cy="52" r="2.4" fill="#3ef0a0"/><circle cx="186" cy="52" r="2.4" fill="#ff5d73"/>` },
+  { n: 'Thruster pods', d: [0, -60], c: [180, 300], stag: 140, svg:
+    [[220, 196, 90], [140, 146, -90], [140, 394, -90], [220, 394, 90]].map(([x, y, r]) =>
       `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-8 2L8 2L5 -9L-5 -9Z" fill="url(#gMetal)" stroke="#1d2340" stroke-width="2.2" stroke-linejoin="round"/><circle cy="-9" r="3" fill="#ff8a3d" stroke="#1d2340" stroke-width="1.5"/></g>`).join('') }
 ];
 const DEFS = `<defs>
@@ -211,17 +195,23 @@ const DEFS = `<defs>
   <linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7d8e"/><stop offset="1" stop-color="#cf2a46"/></linearGradient>
   <linearGradient id="gDeck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58648f"/><stop offset="1" stop-color="#232a52"/></linearGradient>
   <linearGradient id="gFlame" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff2a8"/><stop offset=".4" stop-color="#ffb02e"/><stop offset="1" stop-color="#ff4d2e" stop-opacity="0"/></linearGradient>
+  <linearGradient id="gBodyH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f9bb8"/><stop offset=".35" stop-color="#f4f7fd"/><stop offset=".55" stop-color="#fff"/><stop offset=".8" stop-color="#c3cce1"/><stop offset="1" stop-color="#7d89a6"/></linearGradient>
+  <linearGradient id="gNoseH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#97a3c0"/><stop offset=".4" stop-color="#fff"/><stop offset="1" stop-color="#8794b2"/></linearGradient>
+  <linearGradient id="gRedH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a8203a"/><stop offset=".4" stop-color="#ff7d8e"/><stop offset="1" stop-color="#c8283f"/></linearGradient>
+  <linearGradient id="gRedV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7d8e"/><stop offset="1" stop-color="#b8243c"/></linearGradient>
+  <linearGradient id="gSkirtH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6c7895"/><stop offset=".45" stop-color="#cbd3e6"/><stop offset="1" stop-color="#626e8c"/></linearGradient>
 </defs>`;
 function shipSVG() {
-  const gantry = x => `<g class="gantry"><rect x="${x}" y="70" width="26" height="236" fill="#2b356b" stroke="#0f1530" stroke-width="3"/><path d="M${x} 70L${x + 26} 130L${x} 190L${x + 26} 250M${x + 26} 70L${x} 130L${x + 26} 190L${x} 250" stroke="#5c6bb8" stroke-width="2.5" fill="none"/><circle class="blink" cx="${x + 13}" cy="60" r="6" fill="#ff5d73"/></g>`;
-  return `<svg viewBox="0 0 900 340" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Your starship, built part by part">${DEFS}
-  <image href="${IMG}planets/moon.webp" x="742" y="14" width="104" height="104" opacity=".95"/>
-  ${gantry(18)}${gantry(858)}
-  <rect x="-2400" y="340" width="5700" height="900" fill="#232a52"/><rect x="-2400" y="306" width="5700" height="34" fill="url(#gDeck)"/><rect x="-2400" y="306" width="5700" height="5" fill="#ffd23f"/>
-  <path d="M-2400 322H3300" stroke="#0f1530" stroke-width="2" stroke-dasharray="34 18" opacity=".5"/>
-  <ellipse cx="440" cy="308" rx="360" ry="7" fill="#000" opacity=".35"/>
-  <g id="hover" class="hover"><g id="shipMove"><g id="ship" transform="translate(50 10)">
-    <g id="flame" class="flame"><path d="M146 128Q86 150 18 170Q86 190 146 212Q132 170 146 128Z" fill="url(#gFlame)"/><path d="M146 148Q104 160 66 170Q104 180 146 192Z" fill="#fff6c9" opacity=".9"/></g>
+  const lat = (y1, y2) => { let o = ''; for (let y = y1; y < y2; y += 48) o += `M40 ${y}L62 ${y + 48}M62 ${y}L40 ${y + 48}`; return o; };
+  return `<svg viewBox="30 0 300 560" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Your rocket, built part by part">${DEFS}
+  <image href="${IMG}planets/moon.webp" x="256" y="14" width="66" height="66" opacity=".95"/>
+  <rect x="-2400" y="530" width="5100" height="900" fill="#232a52"/><rect x="-2400" y="500" width="5100" height="30" fill="url(#gDeck)"/><rect x="-2400" y="500" width="5100" height="5" fill="#ffd23f"/>
+  <path d="M-2400 516H2700" stroke="#0f1530" stroke-width="2" stroke-dasharray="30 16" opacity=".5"/>
+  <g class="gantry"><rect x="38" y="250" width="26" height="250" fill="#2b356b" stroke="#0f1530" stroke-width="3"/><path d="${lat(250, 490)}" stroke="#5c6bb8" stroke-width="2.5" fill="none"/><rect x="64" y="296" width="72" height="8" fill="#3b4aa0" stroke="#0f1530" stroke-width="2"/><rect x="64" y="384" width="72" height="8" fill="#3b4aa0" stroke="#0f1530" stroke-width="2"/><circle class="blink" cx="51" cy="242" r="6" fill="#ff5d73"/></g>
+  <path d="M104 500h152l-14-10H118z" fill="#3b4aa0" stroke="#0f1530" stroke-width="3" stroke-linejoin="round"/><rect x="148" y="500" width="64" height="30" fill="#0c1030"/>
+  <ellipse cx="180" cy="502" rx="120" ry="5" fill="#000" opacity=".3"/>
+  <g id="hover" class="hover"><g id="shipMove"><g id="ship">
+    <g id="flame" class="flame"><path d="M146 484Q150 540 180 640Q210 540 214 484Z" fill="url(#gFlame)"/><path d="M164 486Q170 540 180 590Q190 540 196 486Z" fill="#fff6c9" opacity=".9"/></g>
     ${PARTS.map((p, i) => `<g id="p${i}" class="part"><g class="gh">${p.svg}</g><g class="real">${p.svg}</g></g>`).join('')}
     <g id="fx"></g>
   </g></g></g></svg>`;
@@ -247,7 +237,7 @@ function setCap(t, k) { const c = g('cap'); c.className = 'cap ' + (k || ''); c.
 function paint() {
   const p = progress();
   for (let i = 0; i < TOTAL; i++) { const e = g('p' + i); e.classList.toggle('on', !!S.res[i]); e.classList.toggle('next', i === S.view && !S.review && !S.res[i] && !S.busy); }
-  g('flame').classList.toggle('on', !!S.res[11]);
+  
   g('meter').style.setProperty('--p', p.pct); g('mPct').textContent = p.pct + '%'; g('meter').setAttribute('aria-valuenow', p.pct);
   const cs = S.view < TOTAL ? secOf(S.view) : -1;
   $$('.chip', g('chips')).forEach((c, k) => { c.classList.toggle('done', secDone(k)); c.classList.toggle('cur', k === cs && !secDone(k)); });
@@ -412,10 +402,10 @@ let launchAnim = null;
 async function launch() {
   g('bayS').textContent = 'Starship complete'; g('bayT').textContent = 'Launch!';
   setCap('All systems go!', 'ok'); sfx('done'); await wait(700); sfx('launch');
-  const fl = g('flame'); fl.classList.add('boost');
+  const fl = g('flame'); fl.classList.add('on', 'boost');
   launchAnim = g('shipMove').animate([
     { transform: 'translate(0,0)' }, { transform: 'translate(-7px,3px)', offset: .06 }, { transform: 'translate(6px,-2px)', offset: .12 }, { transform: 'translate(-5px,2px)', offset: .18 },
-    { transform: 'translate(4px,-1px)', offset: .24 }, { transform: 'translate(0,0)', offset: .28 }, { transform: 'translate(1150px,-70px)' }], { duration: 2800, easing: 'ease-in', fill: 'forwards' });
+    { transform: 'translate(4px,-1px)', offset: .24 }, { transform: 'translate(0,0)', offset: .28 }, { transform: 'translate(0px,-1100px)' }], { duration: 2800, easing: 'ease-in', fill: 'forwards' });
   await wait(2500);
 }
 async function onGo() {
@@ -425,6 +415,7 @@ async function onGo() {
   const a = ACTS[S.view], v = S.eng.value(); if (v == null) return;
   const i = S.view; S.solved = true; S.busy = true; toggleHint(false);
   S.res[i] = { pts: v === a.best ? 1 : 0, summary: S.eng.summary() }; syncGo(); paint();
+  g('bayS').textContent = `Part ${i + 1} of ${TOTAL}`; g('bayT').textContent = PARTS[i].n;
   const st = g('stage'); st.classList.add('building'); await wait(650);   /* question shrinks, build panel slides down from the top */
   await build(i); S.cur = i + 1;
   if (i + 1 >= TOTAL) { await wait(1200); await launch(); S.busy = false; UI.report(); return; }
@@ -466,7 +457,7 @@ const UI = {
   }
 };
 function reset() {
-  VO.stop(); launchAnim && launchAnim.cancel(); launchAnim = null; g('flame').classList.remove('boost');
+  VO.stop(); launchAnim && launchAnim.cancel(); launchAnim = null; g('flame').classList.remove('on', 'boost');
   S.view = 0; S.cur = 0; S.res = []; S.busy = false; g('stage').classList.add('out'); g('stage').classList.remove('building');
   load(0); UI.intro();
 }
