@@ -419,19 +419,22 @@ async function launch() {
   await wait(2500);
 }
 async function onGo() {
+  if (S.skip) { const r = S.skip; S.skip = null; sfx('click'); r(); return; }
   if (S.busy || g('bGo').disabled) return; sfx('click'); VO.stop();
   if (S.review) { await swap(() => { if (S.view + 1 < S.cur) showReview(S.view + 1); else load(S.cur); }); return; }
   const a = ACTS[S.view], v = S.eng.value(); if (v == null) return;
   const i = S.view; S.solved = true; S.busy = true; toggleHint(false);
   S.res[i] = { pts: v === a.best ? 1 : 0, summary: S.eng.summary() }; syncGo(); paint();
-  g('bayS').textContent = `Part ${i + 1} of ${TOTAL}`; g('bayT').textContent = PARTS[i].n;
-  g('stage').classList.add('building', 'out'); await wait(430);
+  const st = g('stage'); st.classList.add('building'); await wait(650);   /* question shrinks, build panel slides down from the top */
   await build(i); S.cur = i + 1;
   if (i + 1 >= TOTAL) { await wait(1200); await launch(); S.busy = false; UI.report(); return; }
-  await wait(5000);
-  const st = g('stage'); st.classList.add('exit'); st.classList.remove('building'); await wait(650); const sn = $('.station'); sn.style.transition = 'none'; st.classList.remove('exit'); void sn.offsetWidth; sn.style.transition = '';
+  /* wait 5 s, or until the student presses Next */
+  g('bGo').querySelector('.lbl').textContent = 'Next question'; g('bGo').disabled = false;
+  await new Promise(r => { const t = setTimeout(() => { S.skip = null; r(); }, 5000); S.skip = () => { clearTimeout(t); r(); }; });
+  S.skip = null; g('bGo').disabled = true;
   if (secOf(i + 1) !== secOf(i)) { sfx('done'); await new Promise(r => UI.brief(secOf(i + 1), r)); }
-  load(i + 1); await enter(); S.busy = false; syncGo(); paint();
+  load(i + 1); st.classList.remove('building'); await wait(700);   /* build panel slides up, question grows back */
+  VO.play('q' + (S.view + 1)); S.busy = false; syncGo(); paint();
 }
 function back() { if (S.busy || S.view <= 0) return; sfx('click'); swap(() => showReview(S.view - 1)); }
 
