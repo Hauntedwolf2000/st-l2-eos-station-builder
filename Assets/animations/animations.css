@@ -1,10 +1,10 @@
-/* shared keyframe animations */
-@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
-@keyframes scan{from{top:0}to{top:100%}}
-@keyframes flow{to{background-position:20px 0}}
-@keyframes dash{to{stroke-dashoffset:-14}}
-@keyframes float{50%{transform:translateY(-5px)}}
-@keyframes pulse{50%{box-shadow:0 0 34px #34d399cc}}
-@keyframes pop{from{transform:scale(.85);opacity:0}}
-@keyframes twinkle{to{opacity:.2}}
-@keyframes glow{to{box-shadow:0 0 44px #fbbf24aa,inset 0 0 40px #fbbf2455}}
+/* Orbit Station Builder – shared keyframes */
+@keyframes st-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes st-pop{0%{transform:scale(.4);opacity:.4}60%{transform:scale(1.5)}100%{transform:scale(1);opacity:1}}
+@keyframes st-wobble{0%,100%{transform:translate(0,0) rotate(0)}20%{transform:translate(-3px,2px) rotate(-.6deg)}45%{transform:translate(3px,-2px) rotate(.6deg)}70%{transform:translate(-2px,-1px)}}
+@keyframes st-flame{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.45)}}
+@keyframes st-sweep{to{transform:rotate(360deg)}}
+@keyframes st-ping{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+@keyframes st-shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes st-in{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes st-twinkle{50%{opacity:.35}}

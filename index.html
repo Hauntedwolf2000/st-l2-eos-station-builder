@@ -1,58 +1,60 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nova Mission Control – Space Technology EOS</title>
-<link rel="icon" href="Assets/images/rocket.svg">
-<link rel="stylesheet" href="Assets/animations/animations.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Orbit Station Builder – Space Technology EOS (Level 2)</title>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="Assets/animations/animations.css">
 </head>
 <body>
 <div id="app">
-  <!-- TOP BAR : title | hint · progress · sound · restart | logo -->
+
+  <!-- TOP BAR -->
   <header class="top">
-    <div class="brand"><img src="Assets/images/rocket.svg" alt=""><div><b>NOVA MISSION CONTROL</b><small>Space Technology · End of Skill</small></div></div>
+    <div class="brand">
+      <img class="mascot" src="Assets/images/Characters/guide-half.webp" alt="">
+      <div><b>Orbit Station Builder</b><small>Space Technology · End of Skill · Level 2</small></div>
+    </div>
     <div class="tools">
-      <button id="bHint" class="ib on" title="Show / hide hint" aria-label="Hint"><img src="Assets/icons/hint.svg" alt=""></button>
-      <button id="bSnd" class="ib on" title="Sound on / off" aria-label="Sound"><img src="Assets/icons/sound.svg" alt=""></button>
-      <button id="bRst" class="ib" title="Restart mission" aria-label="Restart mission"><img src="Assets/icons/restart.svg" alt=""></button>
-      <div class="logo"><img src="Assets/images/ulipsu-logo.svg" alt="Ulipsu"></div>
+      <button id="bHint" class="ib" title="Hint" aria-label="Hint"><img src="Assets/icons/hint.svg" alt=""></button>
+      <button id="bSnd" class="ib" title="Sound" aria-label="Sound"><img id="sndIc" src="Assets/icons/sound.svg" alt=""></button>
+      <button id="bRst" class="ib" title="Restart" aria-label="Restart station"><img src="Assets/icons/restart.svg" alt=""></button>
+      <img class="logo" src="Assets/images/ulipsu-logo.svg" alt="Ulipsu">
     </div>
   </header>
 
-  <main class="deck">
-    <div class="main-col">
-      <!-- comms panel : question -->
-      <section class="comms">
-        <div class="spk" aria-hidden="true"><span class="grille"></span><i></i><i></i><i></i><i></i><i></i></div>
-        <img id="guide" class="guide" src="Assets/images/Characters/guide-half.webp" alt="Mission guide">
-        <div class="msg"><small id="msTag"></small><p id="qText" class="q"></p><p id="task" class="task"></p></div>
-      </section>
-      <!-- main viewscreen : the activity -->
-      <section id="screen" class="screen">
-        <div id="fit" class="fit">
-          <div id="scene" class="scene"></div>
-          <div id="mPre" class="m-pre"></div>
-          <div id="mAns" class="m-ans"></div>
+  <main class="stage">
+    <!-- THE STATION YOU ARE BUILDING -->
+    <section class="station" aria-label="Your space station">
+      <div id="stWrap" class="st-wrap"></div>
+      <div class="meter" role="progressbar" aria-label="Build progress" aria-valuemin="0" aria-valuemax="100" id="meter">
+        <div class="m-track"><i id="mFill"></i><b id="mPct">0%</b></div>
+      </div>
+    </section>
+
+    <!-- THE WORK ORDER (question + activity) -->
+    <section id="order" class="order" aria-live="polite">
+      <div class="ord-head"><span id="ordTag"></span><span id="ordSec"></span></div>
+      <div id="fitBox" class="fit-box">
+        <div id="fitIn" class="fit-in">
+          <h1 id="qText" class="q"></h1>
+          <p id="task" class="task"></p>
+          <div id="act" class="act"></div>
         </div>
-        <div id="fb" class="fb"></div>
-      </section>
-    </div>
-    <!-- gauges -->
-    <aside class="gauges" id="gauges"></aside>
+      </div>
+      <div id="bubble" class="bubble off"><img src="Assets/images/Characters/guide-half.webp" alt=""><p id="bubbleTxt"></p></div>
+    </section>
   </main>
 
-  <!-- BOTTOM BAR : Back | hint | action -->
+  <!-- BOTTOM BAR : Back | sections | Install -->
   <footer class="bot">
-    <button id="bBack" class="cta ghost"><img src="Assets/icons/back.svg" alt=""><span class="lbl">Back</span></button>
-    <div id="pbar" class="pbar" role="progressbar" aria-label="Mission progress" style="--p:0"><div class="pb-track"><i id="pbFill"></i><span id="pbTicks"></span><img id="pbShip" src="Assets/images/rocket-h.svg" alt=""></div><span id="pbTxt" class="pb-pill">0%</span></div>
-    <div id="strip" class="strip"><img src="Assets/icons/hint.svg" alt=""><p></p></div>
-    <button id="bGo" class="cta"><span class="lbl">Check</span><img src="Assets/icons/next.svg" alt=""></button>
+    <button id="bBack" class="btn ghost"><img src="Assets/icons/back.svg" alt=""><span class="lbl">Back</span></button>
+    <nav id="chips" class="chips" aria-label="Station sections"></nav>
+    <button id="bGo" class="btn go"><span class="lbl">Install part</span><img src="Assets/icons/next.svg" alt=""></button>
   </footer>
 
   <div id="ov" class="ov hidden"></div>
-  <div id="ov2" class="ov hidden"></div>
 </div>
 <script src="js/script.js"></script>
 </body>
